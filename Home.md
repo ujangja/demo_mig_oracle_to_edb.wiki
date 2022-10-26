@@ -16,51 +16,51 @@ disable fw
 
 download oracle pkgs:
 -------------------------
-wget https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/getPackage/oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm
+`wget https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/getPackage/oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm`
 
-wget https://download.oracle.com/otn-pub/otn_software/db-express/oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm
+`wget https://download.oracle.com/otn-pub/otn_software/db-express/oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm`
 
 download hr sample schema:
 -------------------------
 see ERD at: https://i.stack.imgur.com/RbULW.png
 
-su - oracle
+`su - oracle`
 
-cd /home/oracle
+`cd /home/oracle`
 
-wget https://github.com/bbrumm/oracle_sample/archive/refs/heads/main.zip
+`wget https://github.com/bbrumm/oracle_sample/archive/refs/heads/main.zip`
 
 
 install oracle XE
 -------------------------
-rpm -ivh oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm
+`rpm -ivh oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm`
 
-rpm -ivh oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm
+`rpm -ivh oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm`
 
 
 create oradata dir
 -------------------------
-mkdir /home/oracle/oradata
+`mkdir /home/oracle/oradata`
 
-chown -R oracle:oinstall /home/oracle/oradata
+`chown -R oracle:oinstall /home/oracle/oradata`
 
 
 modify oracle config
 -------------------------
-cp /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori
+`cp /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori`
 
-sed -i 's/LISTENER_PORT=/LISTENER_PORT=1521/g' /etc/sysconfig/oracle-xe-21c.conf
+`sed -i 's/LISTENER_PORT=/LISTENER_PORT=1521/g' /etc/sysconfig/oracle-xe-21c.conf`
 
-sed -i 's/DBFILE_DEST=/DBFILE_DEST=\/home\/oracle\/oradata/g' /etc/sysconfig/oracle-xe-21c.conf
+`sed -i 's/DBFILE_DEST=/DBFILE_DEST=\/home\/oracle\/oradata/g' /etc/sysconfig/oracle-xe-21c.conf`
 
-sed -i 's/DB_DOMAIN=/DB_DOMAIN=demo/g' /etc/sysconfig/oracle-xe-21c.conf
+`sed -i 's/DB_DOMAIN=/DB_DOMAIN=demo/g' /etc/sysconfig/oracle-xe-21c.conf`
 
-diff /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori
+`diff /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori`
 
 
 configure oracle as root:
 -------------------------
-/etc/init.d/oracle-xe-21c configure
+`/etc/init.d/oracle-xe-21c configure`
 
 
 output something like this, password is oracle_4U
@@ -85,24 +85,24 @@ Use https://localhost:5500/em to access Oracle Enterprise Manager for Oracle Dat
 
 create oracle profile
 -------------------------
-su - oracle
+`su - oracle`
 
-echo "export ORACLE_HOME=/opt/oracle/product/21c/dbhomeXE" >> .xe
+`echo "export ORACLE_HOME=/opt/oracle/product/21c/dbhomeXE" >> .xe`
 
-echo "export ORACLE_SID=XE" >> .xe
+`echo "export ORACLE_SID=XE" >> .xe`
 
-echo "export PDB_NAME=XEPDB1" >> .xe
+`echo "export PDB_NAME=XEPDB1" >> .xe`
 
-echo "export PATH=$ORACLE_HOME/bin:$PATH" >> .xe
+`echo "export PATH=$ORACLE_HOME/bin:$PATH" >> .xe`
 
-echo "alias sq='sqlplus / as sysdba'" >> .xe
+`echo "alias sq='sqlplus / as sysdba'" >> .xe`
 
 
 apply profile, deploy sample schema
 -------------------------
-. .xe
+`. .xe`
 
-unzip main.zip
+`unzip main.zip`
 
 mv '01 account.sql' 01.sql
 
