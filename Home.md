@@ -1,6 +1,14 @@
 # Demo Oracle to EDB AS migration
 
-## Linux Rocky8 being used:
+## Summary:
+Data Flow:
+
+oracle (source) --> xdb publisher --> xdb subscriber  --> edb database (target)
+
+Target: minimize downtime
+
+Using xdb replication server, use MTK (migration tool kit) to import all other schema's objects 
+
 
 ## install required pkgs:
 <pre>
