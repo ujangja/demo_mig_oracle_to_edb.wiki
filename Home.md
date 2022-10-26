@@ -331,22 +331,21 @@ follow GUI wizards: create pub, sub, snapshot, sync
 https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf
 
 
-### 3.3 Execute MTK; add all other schema objects
+### 3.3 Execute MTK to import all other schema objects
 <pre>
 export JAVA_HOME=/usr/lib/jvm/jre-1.8.0-openjdk
 export PATH=$JAVA_HOME/bin:$PATH
-/usr/edb/migrationtoolkit/bin/runMTK.sh -help
-</pre>
 
-### 3.4 We use xdb replication to reduce downtime, so import all other schema objects 
-<pre>
+/usr/edb/migrationtoolkit/bin/runMTK.sh -help
+
 /usr/edb/migrationtoolkit/bin/runMTK.sh -verbose on -schemaOnly -dropSchema false \
 -tables COUNTRIES,DEPARTMENTS,EMPLOYEES,JOBS,JOB_HISTORY,LOCATIONS,REGIONS \
 -triggers -allViews -allProcs -allFuncs -allPackages -allSequences -allDBLinks \
 -allSynonyms -allPublicSynonyms -allPrivateSynonyms -allQueues HR
+
 </pre>
 
-### 3.5 Check and generate disable/enable trigger scripts on target postgresql
+### 3.4 Check and generate disable/enable trigger scripts on target postgresql
 <pre> 
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i check_trigger.sql
@@ -365,7 +364,7 @@ psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 </pre>
 
 
-#### 3.5.1 Disable trigger on target postgresql
+#### 3.4.1 Disable trigger on target postgresql
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i disable_trigger.sql
@@ -373,14 +372,14 @@ psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 </pre>
 
 
-#### 3.5.2 Verify trigger has been disabled
+#### 3.4.2 Verify trigger has been disabled
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i check_trigger.sql
 </pre>
 
 
-### 3.6 Simulate add new data
+### 3.5 Simulate add new data
 <pre>
 su - oracle
 . .xe
@@ -395,13 +394,13 @@ commit;
 </pre>
 
 
-#### 3.6.1 Check at oracle (source):
+#### 3.5.1 Check at oracle (source):
 <pre>
 SELECT * FROM hr.departments e order by 1 desc;
 </pre>
 
 
-#### 3.6.2 Validate, check exported data on target postgres
+#### 3.5.2 Validate, check exported data on target postgres
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 select * from departments order by 1 desc;
@@ -409,7 +408,7 @@ select * from departments order by 1 desc;
 </pre>
 
 
-### 3.7 Validate data with livecompare:
+### 3.6 Validate data with livecompare:
 <pre>
 cd /home
 export ORACLE_HOME=/opt/oracle/product/21c/dbhomeXE
@@ -418,7 +417,7 @@ livecompare my_project.ini --compare
 </pre>
 
 
-#### 3.7.1 Check livecompare result
+#### 3.6.1 Check livecompare result
 <pre>
 cat ./lc_session_1/summary_20221024.out
 
