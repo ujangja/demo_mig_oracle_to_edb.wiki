@@ -304,9 +304,9 @@ start xdb replication console GUI
 -------------------------------------------
 /usr/edb/xdb/bin/runRepConsole.sh 
 
-follow GUI wizards
+follow GUI wizards: create pub, sub, snapshot, sync
 
-create pub, sub, snapshot, sync
+https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf
 
 
 
@@ -338,39 +338,65 @@ disable triggers on target DB, avoid unexpected data tranformation
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 
 SELECT pg_namespace.nspname, pg_class.relname, pg_trigger.tgname, pg_trigger.tgenabled, pg_trigger.tgctype, pg_trigger.tgdeferrable 
+
 FROM pg_trigger
+
 JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid
+
 JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+
 where pg_trigger.tgisinternal='f';
+
 
 generate disable trigger on postgresql
 -------------------------------------------
  
 \! rm -f disable_trigger.sql
+
 \t
+
 \o disable_trigger.sql
+
 SELECT 'alter table '||pg_namespace.nspname||'.'||pg_class.relname||' disable trigger '||pg_trigger.tgname|| ';' 
+
 FROM pg_trigger
+
 JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid
+
 JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+
 WHERE pg_trigger.tgisinternal='f' and pg_trigger.tgenabled <> 'D'
+
 ;
+
 \! cat disable_trigger.sql
 
 \! rm -f enable_trigger.sql
+
 \o enable_trigger.sql
+
 SELECT 'alter table '||pg_namespace.nspname||'.'||pg_class.relname||' enable trigger '||pg_trigger.tgname|| ';' 
+
 FROM pg_trigger
+
 JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid
+
 JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+
 WHERE pg_trigger.tgisinternal='f' and pg_trigger.tgenabled <> 'D'
+
 ;
+
 \! cat enable_trigger.sql
+
 
 disable trigger on target
 -------------------------------------------
+
 \i disable_trigger.sql
+
 \q
+
 
 verify trigger has been disabled
 -------------------------------------------
@@ -378,9 +404,13 @@ psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 
 
 SELECT pg_namespace.nspname, pg_class.relname, pg_trigger.tgname, pg_trigger.tgenabled, pg_trigger.tgctype, pg_trigger.tgdeferrable 
+
 FROM pg_trigger
+
 JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid
+
 JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+
 where pg_trigger.tgisinternal='f';
 
 
