@@ -356,7 +356,7 @@ generate disable trigger on postgresql
 `\! rm -f disable_trigger.sql`
 
 `\t`
-
+<pre> 
 \o disable_trigger.sql
 
 SELECT 'alter table '||pg_namespace.nspname||'.'||pg_class.relname||' disable trigger '||pg_trigger.tgname|| ';' 
@@ -370,6 +370,7 @@ JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
 WHERE pg_trigger.tgisinternal='f' and pg_trigger.tgenabled <> 'D'
 
 ;
+</pre>
 
 \! cat disable_trigger.sql
 
