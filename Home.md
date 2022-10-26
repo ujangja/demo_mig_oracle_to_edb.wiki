@@ -1,19 +1,20 @@
-# Linux Rocky8 being used:
+# Demo Oracle to EDB AS migration
+
+## Linux Rocky8 being used:
 
 ## install required pkgs:
 `dnf install -y libaio-devel sysstat wget elinks bzip2 perl compat-openssl10 policycoreutils-python-utils ksh libnsl make gcc bzip2 unzip java-1.8.0-openjdk` 
 
 
-disable fw
--------------------------
-`systemctl stop firewalld`
+## disable fw
+<pre>
+systemctl stop firewalld
+systemctl disable firewalld
+</pre>
 
-`systemctl disable firewalld`
 
 
-
-download oracle pkgs:
--------------------------
+## download oracle pkgs:
 `wget https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/getPackage/oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm`
 
 `wget https://download.oracle.com/otn-pub/otn_software/db-express/oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm`
