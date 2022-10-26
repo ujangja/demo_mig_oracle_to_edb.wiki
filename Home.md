@@ -308,7 +308,7 @@ start xdb replication console GUI
 
 `follow GUI wizards: create pub, sub, snapshot, sync`
 
-`https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf`
+https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf
 
 
 
