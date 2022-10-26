@@ -104,49 +104,49 @@ apply profile, deploy sample schema
 
 `unzip main.zip`
 
-mv '01 account.sql' 01.sql
+`mv '01 account.sql' 01.sql`
 
-mv '02 create tables.sql' 02.sql
+`mv '02 create tables.sql' 02.sql`
 
-mv '03 populate tables.sql' 03.sql
+`mv '03 populate tables.sql' 03.sql`
 
-mv '04 others.sql' 04.sql
+`mv '04 others.sql' 04.sql`
 
-sed -i 's/ORCLPDB1/XEPDB1/g' 01.sql
+`sed -i 's/ORCLPDB1/XEPDB1/g' 01.sql`
 
 Deploy sample schema
 --------------------------
 
-sq
+`sq`
 
-alter session set container=XEPDB1;
+`alter session set container=XEPDB1;`
 
-@01.sql
+`@01.sql`
 
-exit
+`exit`
 
 
-sqlplus hr/hrpass@//localhost:1521/XEPDB1.demo
+`sqlplus hr/hrpass@//localhost:1521/XEPDB1.demo`
 
-@02.sql
+`@02.sql`
 
-@03.sql
+`@03.sql`
 
-@04.sql
+`@04.sql`
 
-exit
+`exit`
 
 Grant privileges needed by xdb replication server
 ------------------------------------------------------
-sq
+`sq`
 
-show pdbs
+`show pdbs`
 
-alter session set container=XEPDB1;
+`alter session set container=XEPDB1;`
 
-grant connect,resource,create trigger,create job to hr;
+`grant connect,resource,create trigger,create job to hr;`
 
-exit
+`exit`
 
 
 install edb :
@@ -154,33 +154,32 @@ install edb :
 
 login to EDB portal, get token to enable dnf/yum
 -------------------------
-curl -1sLf 'https://downloads.enterprisedb.com/XYZXYZTOKEN/enterprise/setup.rpm.sh' | sudo -E bash
-
-sudo dnf -y install edb-jdbc.x86_64 edb-migrationtoolkit edb-as14-server edb-xdb edb-livecompare
+`curl -1sLf 'https://downloads.enterprisedb.com/XYZXYZTOKEN/enterprise/setup.rpm.sh' | sudo -E bash`
+`sudo dnf -y install edb-jdbc.x86_64 edb-migrationtoolkit edb-as14-server edb-xdb edb-livecompare`
 
 
 Initialize the database cluster
 -------------------------
-PGSETUP_INITDB_OPTIONS="-E UTF-8" /usr/edb/as14/bin/edb-as-14-setup initdb
+`PGSETUP_INITDB_OPTIONS="-E UTF-8" /usr/edb/as14/bin/edb-as-14-setup initdb`
 
 Start the database cluster
 -------------------------
-systemctl start edb-as-14
+`systemctl start edb-as-14`
 
-systemctl enable edb-as-14
+`systemctl enable edb-as-14`
 
 To work in your cluster, login as the enterprisedb user
 -------------------------
-su - enterprisedb
+`su - enterprisedb`
 
 Connect to the database server using the psql command line client
 -------------------------
-psql edb
+`psql edb`
  
 
 prepare postgres
 -------------------------
-su - enterprisedb
+`su - enterprisedb`
 
 psql edb
 
