@@ -1,6 +1,6 @@
-#Linux Rocky8 being used:
+# Linux Rocky8 being used:
 
-##install required pkgs:
+## install required pkgs:
 `dnf install -y libaio-devel sysstat wget elinks bzip2 perl compat-openssl10 policycoreutils-python-utils ksh libnsl make gcc bzip2 unzip java-1.8.0-openjdk` 
 
 
