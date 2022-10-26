@@ -1,6 +1,6 @@
-# Demo Oracle to EDB AS migration
+# Demo: Oracle to EDB AS migration
 
-## Summary:
+## 1. Summary:
 Data Flow:
 
 oracle (source) --> xdb publisher --> xdb replication server -->  xdb subscriber  --> edb database (target)
@@ -10,28 +10,28 @@ Target: minimize downtime
 Using xdb replication server, use MTK (migration tool kit) to import all other schema's objects 
 
 
-## Preparation:
+## 2. Preparation:
 
-### install required pkgs:
+### 2.1 install required pkgs:
 <pre>
 dnf install -y libaio-devel sysstat wget elinks bzip2 perl compat-openssl10 policycoreutils-python-utils ksh libnsl make gcc bzip2 unzip java-1.8.0-openjdk
 </pre> 
 
 
-### disable fw
+### 2.2 disable fw
 <pre>
 systemctl stop firewalld
 systemctl disable firewalld
 </pre>
 
 
-### download oracle pkgs:
+### 2.3 download oracle pkgs:
 <pre>
 wget https://yum.oracle.com/repo/OracleLinux/OL8/appstream/x86_64/getPackage/oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm
 wget https://download.oracle.com/otn-pub/otn_software/db-express/oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm
 </pre>
 
-### download hr sample schema:
+### 2.4 download hr sample schema:
 see ERD at: https://i.stack.imgur.com/RbULW.png
 
 <pre>
@@ -40,20 +40,20 @@ cd /home/oracle
 wget https://github.com/bbrumm/oracle_sample/archive/refs/heads/main.zip
 </pre>
 
-### install oracle XE
+### 2.5 install oracle XE
 <pre>
 rpm -ivh oracle-database-preinstall-21c-1.0-1.el8.x86_64.rpm
 rpm -ivh oracle-database-xe-21c-1.0-1.ol8.x86_64.rpm
 </pre>
 
-### Create oracle database
-#### create oradata dir
+### 2.6 Create oracle database
+#### 2.6.1 create oradata dir
 <pre>
 mkdir /home/oracle/oradata
 chown -R oracle:oinstall /home/oracle/oradata
 </pre>
 
-#### modify oracle config
+#### 2.6.2 modify oracle config
 <pre>
 cp /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori
 sed -i 's/LISTENER_PORT=/LISTENER_PORT=1521/g' /etc/sysconfig/oracle-xe-21c.conf
@@ -62,12 +62,12 @@ sed -i 's/DB_DOMAIN=/DB_DOMAIN=demo/g' /etc/sysconfig/oracle-xe-21c.conf
 diff /etc/sysconfig/oracle-xe-21c.conf /etc/sysconfig/oracle-xe-21c.conf.ori
 </pre>
 
-#### configure oracle as root:
+#### 2.6.3 configure oracle as root:
 <pre>
 /etc/init.d/oracle-xe-21c configure
 </pre>
 
-#### output something like this, password is oracle_4U
+#### 2.6.4 output something like this, password is oracle_4U
 <pre>
 be used for SYS, SYSTEM and PDBADMIN accounts: oracle_4U
 Confirm the password: oracle_4U
@@ -81,7 +81,7 @@ Use https://localhost:5500/em to access Oracle Enterprise Manager for Oracle Dat
 </pre>
 
 
-#### create oracle profile
+#### 2.6.5 create oracle profile
 <pre>
 su - oracle
 echo "export ORACLE_HOME=/opt/oracle/product/21c/dbhomeXE" >> .xe
@@ -91,8 +91,8 @@ echo "export PATH=$ORACLE_HOME/bin:$PATH" >> .xe
 echo "alias sq='sqlplus / as sysdba'" >> .xe
 </pre>
 
-### Deploy sample schema
-#### Prepare sample schema script
+### 2.7 Deploy sample schema
+#### 2.7.1 Prepare sample schema script
 <pre>
 . .xe
 unzip main.zip
@@ -103,7 +103,7 @@ mv '04 others.sql' 04.sql
 sed -i 's/ORCLPDB1/XEPDB1/g' 01.sql
 </pre>
 
-#### Deploy sample schema
+#### 2.7.2 Deploy sample schema
 <pre>
 sq
 alter session set container=XEPDB1;
@@ -117,7 +117,7 @@ sqlplus hr/hrpass@//localhost:1521/XEPDB1.demo
 exit
 </pre>
 
-#### Grant privileges needed by xdb replication server
+#### 2.7.3 Grant privileges needed by xdb replication server
 <pre>
 sq
 show pdbs
@@ -127,25 +127,25 @@ exit
 </pre>
 
 
-### Install, configure, prepare edb :
-#### login to EDB portal, get token to enable dnf/yum
+### 2.8 Install, configure, prepare EDB :
+#### 2.8.1 login to EDB portal, get token to enable dnf/yum
 <pre>
 curl -1sLf 'https://downloads.enterprisedb.com/XYZXYZTOKEN/enterprise/setup.rpm.sh' | sudo -E bash
 sudo dnf -y install edb-jdbc.x86_64 edb-migrationtoolkit edb-as14-server edb-xdb edb-livecompare
 </pre>
 
-#### Initialize the database cluster
+#### 2.8.2 Initialize the database cluster
 <pre>
 PGSETUP_INITDB_OPTIONS="-E UTF-8" /usr/edb/as14/bin/edb-as-14-setup initdb
 </pre>
 
-#### Start the database cluster
+#### 2.8.3 Start the database cluster
 <pre>
 systemctl start edb-as-14
 systemctl enable edb-as-14
 </pre>
 
-#### prepare database
+#### 2.8.4 prepare database
 <pre>
 su - enterprisedb
 psql edb
@@ -157,7 +157,7 @@ create database hr owner hr;
 </pre>
 
 
-#### Edit pg_hba.conf file
+#### 2.8.5 Edit pg_hba.conf file
 <pre>
 vi /var/lib/edb/as14/data/pg_hba.conf
 
@@ -168,7 +168,7 @@ host    all             all             0.0.0.0/0            scram-sha-256
 </pre>
 
 
-#### Apply new pg_hba
+#### 2.8.6 Apply new pg_hba
 <pre>
 psql edb
 select pg_reload_conf();
@@ -177,7 +177,7 @@ select * from pg_hba_file_rules ;
 </pre> 
 
 
-#### Create hr schema, ensure schema hr in search path on user hr
+#### 2.8.7 Create hr schema, ensure schema hr in search path on user hr
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 create schema hr;
@@ -185,7 +185,7 @@ ALTER ROLE hr SET search_path TO hr, public;
 \q
 </pre>
 
-### prepare migration toolkit config
+### 2.9 prepare migration toolkit config
 <pre>
 su -
 cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/migrationtoolkit/lib/
@@ -204,7 +204,7 @@ TARGET_DB_PASSWORD=hrpasspg
 </pre>
 
 
-### prepare xdb replication server
+### 2.10 prepare xdb replication server
 <pre>
 cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/xdb/lib/jdbc/
 cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/lib/jvm/jre/lib/ext
@@ -215,7 +215,7 @@ cd /home
 java -jar /usr/edb/xdb/bin/edb-repcli.jar -version
 </pre>
 
-#### create new password
+#### 2.10.1 Create new password
 <pre>
 echo "oracle" > passfile
 java -jar /usr/edb/xdb/bin/edb-repcli.jar -encrypt -input passfile -output passfile-encrypted
@@ -223,7 +223,7 @@ cat passfile-encrypted
 deIuKoLKPi4=
 </pre>
 
-#### modify config file, using new password
+#### 2.10.2 Modify config file, using new password
 <pre>
 vi /etc/edb-repl.conf
 
@@ -232,7 +232,7 @@ admin_password=deIuKoLKPi4=
 </pre>
 
 
-### prepare livecompare:
+### 2.11 Prepare livecompare:
 <pre>
 su -
 pip3 install --user cx_Oracle --upgrade
@@ -275,8 +275,8 @@ schemas = schema_name = 'hr'
 
 </pre>
 
-### Create required .sql scripts 
-#### Create .sql script to check trigger
+### 2.12 Create required .sql scripts 
+#### 2.12.1 Create .sql script to check trigger
 <pre>
 vi check_trigger.sql
 
@@ -287,7 +287,7 @@ JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
 where pg_trigger.tgisinternal='f';
 </pre>
 
-#### Create .sql script to generate disable trigger
+#### 2.12.2 Create .sql script to generate disable trigger
 <pre>
 vi gen_disable_trigger.sql
 
@@ -299,7 +299,7 @@ WHERE pg_trigger.tgisinternal='f' and pg_trigger.tgenabled <> 'D'
 ;
 </pre>
 
-#### Create .sql script to generate enable trigger
+#### 2.12.3 Create .sql script to generate enable trigger
 <pre>
 vi gen_enable_trigger.sql
 
@@ -312,16 +312,16 @@ WHERE pg_trigger.tgisinternal='f' and pg_trigger.tgenabled <> 'D'
 </pre>
 
 
-## Migration steps:
+## 3. Migration steps:
 
-### start publication and subscription daemon
+### 3.1 start publication and subscription daemon
 <pre>
 /usr/edb/xdb/bin/runPubServer.sh &
 /usr/edb/xdb/bin/runSubServer.sh &
 </pre>
 
 
-### start xdb replication console GUI
+### 3.2 start xdb replication console GUI
 <pre>
 /usr/edb/xdb/bin/runRepConsole.sh 
 </pre>
@@ -331,14 +331,14 @@ follow GUI wizards: create pub, sub, snapshot, sync
 https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf
 
 
-### execute MTK; add all other schema objects
+### 3.3 Execute MTK; add all other schema objects
 <pre>
 export JAVA_HOME=/usr/lib/jvm/jre-1.8.0-openjdk
 export PATH=$JAVA_HOME/bin:$PATH
 /usr/edb/migrationtoolkit/bin/runMTK.sh -help
 </pre>
 
-#### we use xdb replication to reduce downtime, so import all other schema objects 
+### 3.4 We use xdb replication to reduce downtime, so import all other schema objects 
 <pre>
 /usr/edb/migrationtoolkit/bin/runMTK.sh -verbose on -schemaOnly -dropSchema false \
 -tables COUNTRIES,DEPARTMENTS,EMPLOYEES,JOBS,JOB_HISTORY,LOCATIONS,REGIONS \
@@ -346,7 +346,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 -allSynonyms -allPublicSynonyms -allPrivateSynonyms -allQueues HR
 </pre>
 
-#### check, generate disable trigger .sql script on target postgresql
+### 3.5 Check and generate disable/enable trigger scripts on target postgresql
 <pre> 
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i check_trigger.sql
@@ -365,7 +365,7 @@ psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 </pre>
 
 
-#### disable trigger on target postgresql
+#### 3.5.1 Disable trigger on target postgresql
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i disable_trigger.sql
@@ -373,14 +373,14 @@ psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 </pre>
 
 
-#### verify trigger has been disabled
+#### 3.5.2 Verify trigger has been disabled
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 \i check_trigger.sql
 </pre>
 
 
-### simulate add new data
+### 3.6 Simulate add new data
 <pre>
 su - oracle
 . .xe
@@ -395,13 +395,13 @@ commit;
 </pre>
 
 
-#### check at oracle (source):
+#### 3.6.1 Check at oracle (source):
 <pre>
 SELECT * FROM hr.departments e order by 1 desc;
 </pre>
 
 
-#### validate, check exported data on target postgres
+#### 3.6.2 Validate, check exported data on target postgres
 <pre>
 psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
 select * from departments order by 1 desc;
@@ -409,7 +409,7 @@ select * from departments order by 1 desc;
 </pre>
 
 
-### validate data with livecompare:
+### 3.7 Validate data with livecompare:
 <pre>
 cd /home
 export ORACLE_HOME=/opt/oracle/product/21c/dbhomeXE
@@ -418,7 +418,7 @@ livecompare my_project.ini --compare
 </pre>
 
 
-#### check livecompare result
+#### 3.7.1 Check livecompare result
 <pre>
 cat ./lc_session_1/summary_20221024.out
 
