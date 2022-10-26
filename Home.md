@@ -226,7 +226,8 @@ ALTER ROLE hr SET search_path TO hr, public;
 
 \q
 
-================
+
+
 Migration steps:
 ================
 
