@@ -347,7 +347,7 @@ select * from departments order by 1 desc;
 
 
 ### validate data with livecompare:
-</pre>
+<pre>
 su -
 cp /etc/livecompare/template_basic.ini /home/my_project.ini
 
