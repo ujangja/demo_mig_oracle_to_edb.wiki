@@ -155,6 +155,7 @@ install edb :
 login to EDB portal, get token to enable dnf/yum
 -------------------------
 `curl -1sLf 'https://downloads.enterprisedb.com/XYZXYZTOKEN/enterprise/setup.rpm.sh' | sudo -E bash`
+
 `sudo dnf -y install edb-jdbc.x86_64 edb-migrationtoolkit edb-as14-server edb-xdb edb-livecompare`
 
 
@@ -181,51 +182,51 @@ prepare postgres
 -------------------------
 `su - enterprisedb`
 
-psql edb
+`psql edb`
 
-create user output ENCRYPTED PASSWORD  'outputpg';
+`create user output ENCRYPTED PASSWORD  'outputpg';`
 
-create database output owner output;
+`create database output owner output;`
 
-create user hr ENCRYPTED PASSWORD  'hrpasspg';
+`create user hr ENCRYPTED PASSWORD  'hrpasspg';`
 
-create database hr owner hr;
+`create database hr owner hr;`
 
-\q
+`\q`
 
 
 Edit pg_hba.conf file
 -------------------------
-vi /var/lib/edb/as14/data/pg_hba.conf
+`vi /var/lib/edb/as14/data/pg_hba.conf`
 
-host    all             all             127.0.0.1/32            scram-sha-256
+`host    all             all             127.0.0.1/32            scram-sha-256`
 
-host    all             all             0.0.0.0/0            scram-sha-256
+`host    all             all             0.0.0.0/0            scram-sha-256`
 
-#host    all             all             127.0.0.1/32            ident
+`#host    all             all             127.0.0.1/32            ident`
 
 
 Apply new pg_hba
 ------------------
 
-psql edb
+`psql edb`
 
-select pg_reload_conf();
+`select pg_reload_conf();`
 
-select * from pg_hba_file_rules ;
+`select * from pg_hba_file_rules ;`
 
-\q
+`\q`
  
 
 Ensure schema hr in search path on user hr
 -------------------------------------------
-psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
+`psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"`
 
-create schema hr;
+`create schema hr;`
 
-ALTER ROLE hr SET search_path TO hr, public;
+`ALTER ROLE hr SET search_path TO hr, public;`
 
-\q
+`\q`
 
 
 
@@ -235,126 +236,126 @@ Migration steps:
 prepare migration toolkit config
 -------------------------------------------
 
-su -
+`su -`
 
-cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/migrationtoolkit/lib/
+`cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/migrationtoolkit/lib/`
 
-chmod 644 /usr/edb/migrationtoolkit/lib/ojdbc8.jar
-
-
-
-vi /usr/edb/migrationtoolkit/etc/toolkit.properties
-
-SRC_DB_URL=jdbc:oracle:thin:@localhost:1521/XEPDB1.demo
-
-SRC_DB_USER=hr
-
-SRC_DB_PASSWORD=hrpass
+`chmod 644 /usr/edb/migrationtoolkit/lib/ojdbc8.jar`
 
 
-TARGET_DB_URL=jdbc:edb://localhost:5444/hr
 
-TARGET_DB_USER=hr
+`vi /usr/edb/migrationtoolkit/etc/toolkit.properties`
 
-TARGET_DB_PASSWORD=hrpasspg
+`SRC_DB_URL=jdbc:oracle:thin:@localhost:1521/XEPDB1.demo`
+
+`SRC_DB_USER=hr`
+
+`SRC_DB_PASSWORD=hrpass`
+
+
+`TARGET_DB_URL=jdbc:edb://localhost:5444/hr`
+
+`TARGET_DB_USER=hr`
+
+`TARGET_DB_PASSWORD=hrpasspg`
 
 
 xdb replication server
 -------------------------------------------
 
-cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/xdb/lib/jdbc/
+`cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/edb/xdb/lib/jdbc/`
 
-cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/lib/jvm/jre/lib/ext
+`cp /opt/oracle/product/21c/dbhomeXE/jdbc/lib/ojdbc8.jar /usr/lib/jvm/jre/lib/ext`
 
-chmod 644 /usr/edb/xdb/lib/jdbc/ojdbc8.jar
+`chmod 644 /usr/edb/xdb/lib/jdbc/ojdbc8.jar`
 
-chmod 644 /usr/lib/jvm/jre/lib/ext/ojdbc8.jar
+`chmod 644 /usr/lib/jvm/jre/lib/ext/ojdbc8.jar`
 
-cd /home
+`cd /home`
 
-java -jar /usr/edb/xdb/bin/edb-repcli.jar -version
+`java -jar /usr/edb/xdb/bin/edb-repcli.jar -version`
 
 start publication and subscription daemon
 -------------------------------------------
-/usr/edb/xdb/bin/runPubServer.sh &
+`/usr/edb/xdb/bin/runPubServer.sh &`
 
-/usr/edb/xdb/bin/runSubServer.sh &
+`/usr/edb/xdb/bin/runSubServer.sh &`
 
 
 create new password
 -------------------------------------------
-echo "oracle" > passfile
+`echo "oracle" > passfile`
 
-java -jar /usr/edb/xdb/bin/edb-repcli.jar -encrypt -input passfile -output passfile-encrypted
+`java -jar /usr/edb/xdb/bin/edb-repcli.jar -encrypt -input passfile -output passfile-encrypted`
 
-cat passfile-encrypted
+`cat passfile-encrypted`
 
-deIuKoLKPi4=
+`deIuKoLKPi4=`
 
 
 modify config file, using new password
 -------------------------------------------
-vi /etc/edb-repl.conf
+`vi /etc/edb-repl.conf`
 
-admin_user=admin
+`admin_user=admin`
 
-admin_password=deIuKoLKPi4=
+`admin_password=deIuKoLKPi4=`
 
 
 start xdb replication console GUI
 -------------------------------------------
-/usr/edb/xdb/bin/runRepConsole.sh 
+`/usr/edb/xdb/bin/runRepConsole.sh `
 
-follow GUI wizards: create pub, sub, snapshot, sync
+`follow GUI wizards: create pub, sub, snapshot, sync`
 
-https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf
+`https://github.com/ujangja/demo_mig_oracle_to_edb/blob/main/xdb-gui.pdf`
 
 
 
 execute MTK; add all other schema objects
 -------------------------------------------
-export JAVA_HOME=/usr/lib/jvm/jre-1.8.0-openjdk
+`export JAVA_HOME=/usr/lib/jvm/jre-1.8.0-openjdk`
 
-export PATH=$JAVA_HOME/bin:$PATH
+`export PATH=$JAVA_HOME/bin:$PATH`
 
-/usr/edb/migrationtoolkit/bin/runMTK.sh -help
+`/usr/edb/migrationtoolkit/bin/runMTK.sh -help`
 
 online mode, migrate schema + data in one shoot, if you have long downtime
 -------------------------------------------
-/usr/edb/migrationtoolkit/bin/runMTK.sh HR
+`/usr/edb/migrationtoolkit/bin/runMTK.sh HR`
 
 we plan to use xdb replication to reduce downtime
 -------------------------------------------
-/usr/edb/migrationtoolkit/bin/runMTK.sh -verbose on -schemaOnly -dropSchema false \
+`/usr/edb/migrationtoolkit/bin/runMTK.sh -verbose on -schemaOnly -dropSchema false \`
 
--tables COUNTRIES,DEPARTMENTS,EMPLOYEES,JOBS,JOB_HISTORY,LOCATIONS,REGIONS \
+`-tables COUNTRIES,DEPARTMENTS,EMPLOYEES,JOBS,JOB_HISTORY,LOCATIONS,REGIONS \`
 
--triggers -allViews -allProcs -allFuncs -allPackages -allSequences -allDBLinks \
+`-triggers -allViews -allProcs -allFuncs -allPackages -allSequences -allDBLinks \`
 
--allSynonyms -allPublicSynonyms -allPrivateSynonyms -allQueues HR
+`-allSynonyms -allPublicSynonyms -allPrivateSynonyms -allQueues HR`
 
 
 disable triggers on target DB, avoid unexpected data tranformation
 -------------------------------------------
-psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"
+`psql "host=127.0.0.1 port=5444 user=hr dbname=hr password=hrpasspg"`
 
-SELECT pg_namespace.nspname, pg_class.relname, pg_trigger.tgname, pg_trigger.tgenabled, pg_trigger.tgctype, pg_trigger.tgdeferrable 
+`SELECT pg_namespace.nspname, pg_class.relname, pg_trigger.tgname, pg_trigger.tgenabled, pg_trigger.tgctype, pg_trigger.tgdeferrable `
 
-FROM pg_trigger
+`FROM pg_trigger`
 
-JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid
+`JOIN pg_class ON pg_trigger.tgrelid = pg_class.oid`
 
-JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace
+`JOIN pg_namespace ON pg_namespace.oid = pg_class.relnamespace`
 
-where pg_trigger.tgisinternal='f';
+`where pg_trigger.tgisinternal='f';`
 
 
 generate disable trigger on postgresql
 -------------------------------------------
  
-\! rm -f disable_trigger.sql
+`\! rm -f disable_trigger.sql`
 
-\t
+`\t`
 
 \o disable_trigger.sql
 
