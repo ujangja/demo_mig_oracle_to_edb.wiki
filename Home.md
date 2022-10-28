@@ -6,10 +6,15 @@ Data Flow:
 oracle (source) --> xdb publisher --> xdb replication server -->  xdb subscriber  --> edb database (target)
 
 Target: minimize downtime
+
 Component:
+
 xdb replication server --> replicate oracle db to postgres
+
 EDB MTK (migration tool kit) --> import all other schema's objects 
+
 livecompare --> compare migrated data between oracle and edb postgres
+
 
 ## 2. Preparation:
 
